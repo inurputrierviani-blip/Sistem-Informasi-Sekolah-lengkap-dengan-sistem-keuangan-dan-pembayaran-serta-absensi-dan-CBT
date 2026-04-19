@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Laporan Pengeluaran</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+        .header h1 {
+            margin: 0;
+            padding: 0;
+            font-size: 18px;
+        }
+        .header p {
+            margin: 5px 0;
+            font-size: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f44336;
+            color: white;
+        }
+        .footer {
+            margin-top: 20px;
+            text-align: right;
+            font-size: 10px;
+        }
+        .summary {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Aqilla Academics</h1>
+        <p>Laporan Pengeluaran</p>
+        <p>Periode: <?php 
+            if(!empty($filter['tanggal_mulai']) && !empty($filter['tanggal_selesai'])):
+                echo date('d/m/Y', strtotime($filter['tanggal_mulai'])) . ' s/d ' . date('d/m/Y', strtotime($filter['tanggal_selesai']));
+            elseif(!empty($filter['periode'])):
+                echo ucfirst($filter['periode']) . ' Ini';
+            else:
+                echo 'Semua Periode';
+            endif;
+        ?></p>
+        <p>Tanggal Cetak: <?php echo date('d/m/Y H:i:s'); ?></p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>Keterangan</th>
+                <th>Jumlah</th>
+                <th>Metode</th>
+                <th>Kategori</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if(!empty($data)): ?>
+                <?php $no = 1; $total = 0; ?>
+                <?php foreach($data as $row): ?>
+                <tr>
+                    <td><?php echo $no++; ?></td>
+                    <td><?php echo date('d/m/Y', strtotime($row->tanggal)); ?></td>
+                    <td><?php echo $row->keterangan; ?></td>
+                    <td align="right"><?php echo 'Rp ' . number_format($row->jumlah, 0, ',', '.'); ?></td>
+                    <td><?php echo ucfirst($row->metode); ?></td>
+                    <td><?php echo $row->kategori; ?></td>
+                </tr>
+                <?php $total += $row->jumlah; ?>
+                <?php endforeach; ?>
+                <tr>
+                    <td colspan="3" align="right"><strong>Total</strong></td>
+                    <td align="right"><strong><?php echo 'Rp ' . number_format($total, 0, ',', '.'); ?></strong></td>
+                    <td colspan="2"></td>
+                </tr>
+            <?php else: ?>
+                <tr>
+                    <td colspan="6" align="center">Tidak ada data pengeluaran</td>
+                </tr>
+            <?php endif; ?>
+        </tbody>
+    </table>
+
+    <div class="summary">
+        <strong>Ringkasan:</strong><br>
+        Total Data: <?php echo count($data); ?> transaksi<br>
+        Total Pengeluaran: Rp <?php echo number_format($total ?? 0, 0, ',', '.'); ?>
+    </div>
+
+    <div class="footer">
+        Dicetak oleh: Admin Cabang<br>
+        <?php echo date('d/m/Y H:i:s'); ?>
+    </div>
+</body>
+</html>
